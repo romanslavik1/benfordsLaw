@@ -1,27 +1,30 @@
 import './App.css'
 import './graph.tsx'
 import { Barplot } from './graph.tsx'
-import { useState } from "react";
 import Papa from 'papaparse';
 
-type graphData = {
-  number: string,
-  value: number
-}
-
 function App() {
-  const [selectedFile, setSelectedFile] = useState(null);
+  type csvData = {
+    value: number
+  }
 
-	const onFileChange = (event) => {
-		setSelectedFile(event.target.files[0]);
-    Papa.parse(event.target.files[0], {
+  type graphData = {
+    number: number,
+    value: number
+  }
+
+	const onFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    Papa.parse<Record<string, string>>(file, {
       header: true,
       skipEmptyLines: true,
       complete: function (results) {
-        console.log(results.data.length)
-        const attributeName = "Hodnota";
-        console.log(results.data[0][attributeName])
-        //object keys
+        const rows = results.data;
+        const nevim = rows.map((radky) => {
+          const firstNum = parseInt(radky.Hodnota.substring(0, 1));
+          return console.log(firstNum);
+        })
       },
     });
 	};

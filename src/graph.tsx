@@ -15,7 +15,7 @@ export const Barplot = ({ width, height, data }: BarplotProps) => {
   const boundsHeight = height - MARGIN.top - MARGIN.bottom;
 
   // X axis is for groups since the barplot is vertical
-  const groups = data.sort((a, b) => b.value - a.value).map((d) => d.number);
+  const groups = data.map((d) => d.number);
   const xScale = d3
     .scaleBand()
     .domain(groups)

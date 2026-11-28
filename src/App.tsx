@@ -1,18 +1,23 @@
+import { useState } from 'react';
 import './App.css'
 import './graph.tsx'
 import { Barplot } from './graph.tsx'
 import Papa from 'papaparse';
 
+const startingData = [
+  {number:"1", value: 0},
+  {number:"2", value: 0},
+  {number:"3", value: 0},
+  {number:"4", value: 0},
+  {number:"5", value: 0},
+  {number:"6", value: 0},
+  {number:"7", value: 0},
+  {number:"8", value: 0},
+  {number:"9", value: 0}
+]
+
 function App() {
-  type csvData = {
-    value: number
-  }
-
-  type graphData = {
-    number: number,
-    value: number
-  }
-
+  const [newData, setNewData] = useState(startingData);
 	const onFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -20,33 +25,42 @@ function App() {
       header: true,
       skipEmptyLines: true,
       complete: function (results) {
-        const rows = results.data;
-        const nevim = rows.map((radky) => {
-          const firstNum = parseInt(radky.Hodnota.substring(0, 1));
-          return console.log(firstNum);
+        const copy = [
+          {number:"1", value: 0},
+          {number:"2", value: 0},
+          {number:"3", value: 0},
+          {number:"4", value: 0},
+          {number:"5", value: 0},
+          {number:"6", value: 0},
+          {number:"7", value: 0},
+          {number:"8", value: 0},
+          {number:"9", value: 0}
+        ]
+        const percentage = (1/results.data.length) * 100;
+        results.data.map((radky) => {
+          const firstNum = radky.Hodnota.substring(0, 1);
+          const findNumber = copy.find((element) => element.number === firstNum)
+          if (findNumber) {
+            findNumber.value++;
+          }
         })
+
+        copy.forEach(element => {
+          element.value = element.value * percentage;
+          element.value = Math.round(element.value * 100) / 100
+        });
+
+        setNewData(copy);
       },
     });
 	};
-
-  const data = [
-    {number:"1", value: 30},
-    {number:"2", value: 17},
-    {number:"3", value: 10},
-    {number:"4", value: 10},
-    {number:"5", value: 10},
-    {number:"6", value: 5},
-    {number:"7", value: 4},
-    {number:"8", value: 3},
-    {number:"9", value: 1}
-  ]
 
   return (
     <>
       <div>
         <input type="file" onChange={onFileChange} className='counter'/>
       </div>
-      <Barplot width={1124} height={1000} data={data} />
+      <Barplot width={1124} height={1000} data={newData} />
     </>
   )
 }
